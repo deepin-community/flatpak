@@ -1,0 +1,25 @@
+From: razzeee <razzeee@gmail.com>
+Date: Mon, 13 Apr 2026 17:19:48 +0200
+Subject: tests: add test-run-custom.sh to test matrix source
+
+test-run-custom.sh was only manually appended to test-matrix/meson.build
+and would be lost on regeneration. Add it to update-test-matrix so it is
+properly managed.
+
+(cherry picked from commit 655ddb42ec5124dfcf6e087005dc17ccc0d071c0)
+---
+ tests/update-test-matrix | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/tests/update-test-matrix b/tests/update-test-matrix
+index 2e26a6f..4c07fd0 100755
+--- a/tests/update-test-matrix
++++ b/tests/update-test-matrix
+@@ -35,6 +35,7 @@ TEST_MATRIX_SOURCE=(
+ 	'tests/test-seccomp.sh' \
+ 	'tests/test-repair.sh' \
+ 	'tests/test-extra-data.sh{user+system}' \
++	'tests/test-run-custom.sh{user+system}' \
+ )
+ 
+ "${tests_srcdir}/expand-test-matrix.sh" --meson "${TEST_MATRIX_SOURCE[*]}" > "${tests_srcdir}/test-matrix/meson.build"
