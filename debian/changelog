@@ -1,3 +1,110 @@
+flatpak (1.16.6-1~deb13u4) trixie-security; urgency=high
+
+  * d/patches: Backport security fixes from 1.18.6:
+    - d/p/tests/*.patch: Fix automatic generation of test matrix
+    - d/p/CVE-2026-133842/*.patch:
+      Prevent a malicious app/runtime/extension from creating setuid-root
+      executables in /var/lib/flatpak which a cooperating local user could
+      use for privilege escalation
+      (CVE-2026-133842, GHSA-p4mw-6jfq-r82r)
+    - d/p/CVE-2026-133845/*.patch:
+      Prevent a sandbox escape via crafted messages to flatpak-portal
+      (CVE-2026-133845, GHSA-5jrj-948r-2wx6)
+
+ -- Simon McVittie <smcv@debian.org>  Tue, 24 Nov 2026 14:26:21 +0000
+
+flatpak (1.16.6-1~deb13u3) trixie-security; urgency=high
+
+  * d/patches: Backport security fixes from 1.18.4 (Closes: #1149218):
+    - Fix two related symlink traversal vulnerabilities to prevent arbitrary
+      file deletion and limited file overwriting outside the deploy
+      directory, and harden related code paths against symlink traversal
+      (deletion: CVE-2026-97023, GHSA-5p67-xh8x-rq54)
+      (overwriting: CVE-2026-97024, GHSA-8xgq-v545-vgvf)
+    - When using OCI remotes, don't make authentication token readable by
+      other users
+      (CVE-2026-97025, GHSA-7rvf-rqr3-43j4)
+    - Restrict permissions of temporary directories /var/tmp/flatpak-cache-*
+      (CVE-2026-97026, GHSA-r9w3-qx54-qvc8)
+    - Filter D-Bus .service files and freedesktop.org .desktop files
+      with an allowlist to prevent denial of service and possibly
+      sandbox escape
+      (CVE-2026-97027, GHSA-v64f-hrwr-j4vh)
+    - Prevent sandboxed processes from killing a parent process outside the
+      sandbox
+      (CVE-2026-97029, GHSA-f3p8-vr7v-gxf2)
+  * Mention CVE-2026-90616, CVE-2026-92162 in previous changelog entry
+
+ -- Simon McVittie <smcv@debian.org>  Mon, 28 Sep 2026 14:13:01 +0100
+
+flatpak (1.16.6-1~deb13u2) trixie-security; urgency=high
+
+  * d/patches: Backport security fixes from 1.18.1 (Closes: #1144130)
+    - d/p/libglnx/*.patch:
+      Backport glnx_chase_and_mkdirat() utility function, required by some
+      of the security fixes below
+    - d/p/tests/*.patch:
+      Backport unit tests fixes which are required by the tests for some
+      of the security fixes below
+    - d/p/GHSA-fqx6-vh4p-42cg-GHSA-8qxj-x646-phcm/*.patch:
+      + GHSA-fqx6-vh4p-42cg:
+        Fix writing outside installation directory via crafted commit metadata.
+        A malicious or compromised Flatpak repository could write
+        attacker-controlled files outside /var/lib/flatpak as root.
+      + GHSA-8qxj-x646-phcm:
+        Fix writing outside working directory in `flatpak build-init`.
+        A malicious or compromised SDK could write outside the intended
+        working directory when a developer starts using it for a build.
+    - d/p/GHSA-qrwq-7qwx-q9rp/*.patch:
+      Fix local privilege escalation involving revokefs.
+      A malicious local user could write files outside /var/lib/flatpak
+      as root by tampering with OSTree objects after signature verification.
+    - d/p/GHSA-8688-9x26-hhxj/*.patch:
+      Fix a sandbox escape involving directories inside ~/.var/app/APP_ID.
+      A malicious or compromised Flatpak app could write to arbitrary files
+      outside its sandbox. (CVE-2026-90616)
+    - d/p/GHSA-99wv-m8rp-g58x/*.patch:
+      Fix a sandbox escape involving the ld.so cache.
+      A malicious or compromised Flatpak app could write files with a fixed
+      name and limited control over content outside the sandbox.
+    - d/p/GHSA-v2gw-v9h5-9q4x/*.patch:
+      Fix local privilege escalation involving crafted OCI architecture names.
+      A malicious local user on a system with an OCI remote configured
+      (unusual on non-Fedora systems) could trick the flatpak-system-helper
+      process into writing outside /var/lib/flatpak. (CVE-2026-92162)
+    - d/p/GHSA-w69g-9x8j-7p8f/*.patch:
+      Fix reading outside sandbox involving crafted extension metadata.
+      A malicious or compromised Flatpak app could find out whether specific
+      files exist outside the sandbox.
+    - d/p/GHSA-q4gr-vc25-57m5/*.patch:
+      Fix anti-downgrade checks for components installed system-wide.
+      A malicious local user with an active local login session could
+      downgrade an app, runtime or extension to an older, known-vulnerable
+      version and use this to attack other local users.
+    - d/p/GHSA-jr92-2v97-wgvc/*.patch:
+      Fix a buffer overflow when installing or updating from a malicious OCI
+      registry, not believed to be practically exploitable on 64-bit systems.
+    - d/p/hardening/*.patch:
+      Harden file accesses against path traversal, fixing issues that
+      were initially thought to be security vulnerabilities similar to
+      those above, but on further analysis do not seem to be exploitable.
+    - d/p/GHSA-r7hp-698j-2h6c/*.patch:
+      Correct xdg-dbus-proxy rules for receiving selected AT-SPI broadcasts
+      so that GTK accessibility features work as intended.
+      Previously, these accessibility features only worked accidentally as a
+      result of an xdg-dbus-proxy security issue, fixed in 0.1.8.
+  * d/patches: Add additional bug fixes from upstream 1.16.x branch
+    - d/p/subprojects-Ignore-.wraplock-file-generated-by-recent-Mes.patch,
+      d/p/bwrap-Clarify-a-comment.patch,
+      d/p/subprojects-Update-dbus-proxy.wrap-to-v0.1.7.patch:
+      Resync with upstream source, no functional changes
+    - d/p/dir-Use-flatpak_bwrap_child_setup_inherit_fds_cb-to-apply.patch:
+      Silence a spurious warning when apps use the extra_data mechanism
+    - d/p/portal-Actually-use-the-AppInfo-hash-table.patch:
+      Fix a memory leak and potential rare crashes in flatpak-portal
+
+ -- Simon McVittie <smcv@debian.org>  Tue, 11 Aug 2026 14:03:38 +0100
+
 flatpak (1.16.6-1~deb13u1) trixie-security; urgency=high
 
   * Backport new upstream stable release for Debian 13
